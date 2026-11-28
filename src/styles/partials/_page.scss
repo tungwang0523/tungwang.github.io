@@ -1177,6 +1177,7 @@ html.content-card-page body.menu-open .page--content-card {
     padding-top: 20px;
     border-top: 1px solid $border-color;
     color: $subtitle-color;
+    font-family: $blog-serif-font;
     font-size: 14px;
     line-height: 1.5;
 
@@ -1199,12 +1200,20 @@ html.content-card-page body.menu-open .page--content-card {
       padding-left: 1.3em;
     }
 
+    li {
+      scroll-margin-top: calc(var(--page-nav-height, 54px) + 18px);
+    }
+
     li + li {
-      margin-top: 0.8em;
+      margin-top: 1.8em;
     }
 
     p {
       margin: 0;
+    }
+
+    p + p {
+      margin-top: 0.9em;
     }
   }
 
