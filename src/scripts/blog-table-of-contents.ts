@@ -256,6 +256,7 @@ const initialiseBlogToc = () => {
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
       event.preventDefault();
+      window.dispatchEvent(new Event('blog:anchor-navigate'));
 
       const request = ++navigationRequest;
       const mobileVisible = Boolean(mobileToc && getComputedStyle(mobileToc).display !== 'none');
@@ -294,6 +295,10 @@ const initialiseBlogToc = () => {
 
   const articleResizeObserver = new ResizeObserver(requestPositionCorrection);
   articleResizeObserver.observe(article);
+  window.addEventListener('blog:anchor-navigate', () => {
+    navigationRequest += 1;
+    cancelPositionCorrection();
+  });
   window.addEventListener('wheel', cancelPositionCorrection, { passive: true });
   window.addEventListener('touchstart', cancelPositionCorrection, { passive: true });
   window.addEventListener('keydown', (event) => {
