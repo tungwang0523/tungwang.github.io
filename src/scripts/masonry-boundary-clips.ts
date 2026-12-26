@@ -58,5 +58,7 @@ const setupMasonryBoundaryClips = (page: HTMLElement) => {
 };
 
 document
-  .querySelectorAll<HTMLElement>('.blog-page.page--content-card, .microblog-page.page--content-card')
+  .querySelectorAll<HTMLElement>(
+    '.blog-page.page--content-card, .microblog-page.page--content-card',
+  )
   .forEach(setupMasonryBoundaryClips);

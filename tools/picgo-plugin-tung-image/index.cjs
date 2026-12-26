@@ -1,8 +1,12 @@
 const { readFile } = require('node:fs/promises');
+const { existsSync } = require('node:fs');
 const { basename, extname, resolve } = require('node:path');
 
 const pluginName = 'picgo-plugin-tung-image';
-const defaultWatermark = '/Users/tungwang/Websites/Tung Wang/public/pictures/watermark.png';
+const projectWatermark = resolve(__dirname, '../../public/pictures/watermark.png');
+const defaultWatermark = existsSync(projectWatermark)
+  ? projectWatermark
+  : resolve(__dirname, 'watermark.png');
 let imageProcessor;
 
 function getImageProcessor() {

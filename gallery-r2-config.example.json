@@ -1,0 +1,7 @@
+{
+  "endpoint": "https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com",
+  "bucket": "YOUR_BUCKET_NAME",
+  "accessKeyId": "YOUR_ACCESS_KEY_ID",
+  "secretAccessKey": "YOUR_SECRET_ACCESS_KEY",
+  "forcePathStyle": false
+}

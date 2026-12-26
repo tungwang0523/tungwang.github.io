@@ -52,10 +52,7 @@ html.blog-paper body {
   html.blog-paper.blog-paper-has-toc body {
     --blog-paper-width: min(
       920px,
-      calc(
-        100vw - 2 *
-          (var(--desktop-page-nav-width) + 2 * var(--blog-paper-gap))
-      )
+      calc(100vw - 2 * (var(--desktop-page-nav-width) + 2 * var(--blog-paper-gap)))
     );
     --blog-paper-left-edge: calc((100vw - var(--blog-paper-width)) / 2);
     --blog-paper-right-edge: var(--blog-paper-left-edge);
@@ -66,12 +63,9 @@ html.blog-paper body {
 @media screen and (min-width: 1031px) and (max-width: 1279px) {
   html.blog-paper.blog-paper-has-toc,
   html.blog-paper.blog-paper-has-toc body {
-    --blog-collapsed-toc-top: calc(
-      var(--blog-paper-gap) + clamp(14px, 1.15vw, 18px) - 7px
-    );
+    --blog-collapsed-toc-top: calc(var(--blog-paper-gap) + clamp(14px, 1.15vw, 18px) - 7px);
     --blog-paper-top: calc(
-      var(--blog-collapsed-toc-top) + 42px + var(--blog-paper-gap) +
-        clamp(14px, 1.15vw, 18px) - 6px
+      var(--blog-collapsed-toc-top) + 42px + var(--blog-paper-gap) + clamp(14px, 1.15vw, 18px) - 6px
     );
   }
 
@@ -615,7 +609,6 @@ html.blog-paper::after {
         transform: translateY(calc(-1 * var(--page-nav-height) - 12px));
         pointer-events: none;
       }
-
     }
   }
 }

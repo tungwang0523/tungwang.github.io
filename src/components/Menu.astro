@@ -97,10 +97,8 @@ const menuItems = showHome ? allMenuItems : allMenuItems.filter((item) => item.s
   <slot />
 </div>
 
-<div
-  class:list={['menu-mobile-top-field', mobileOnly && 'menu-mobile-only']}
-  aria-hidden="true"
-></div>
+<div class:list={['menu-mobile-top-field', mobileOnly && 'menu-mobile-only']} aria-hidden="true">
+</div>
 
 <button
   type="button"

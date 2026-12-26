@@ -50,8 +50,8 @@ html.gallery-page-root body {
     > .page-section-title {
       top: calc(var(--desktop-page-nav-gap) + var(--desktop-page-nav-padding) - 7px);
       left: calc(
-        var(--gallery-desktop-content-left) + var(--gallery-heading-inset) -
-          var(--gallery-heading-backdrop-padding)
+        var(--gallery-desktop-content-left) +
+          var(--gallery-heading-inset) - var(--gallery-heading-backdrop-padding)
       );
       min-height: 42px;
       padding: 7px var(--gallery-heading-backdrop-padding);
@@ -152,7 +152,6 @@ html.gallery-page-root body {
     line-height: 1;
     letter-spacing: -1px;
   }
-
 }
 
 .gallery-wall {
@@ -264,7 +263,9 @@ html.gallery-page-root body {
   .gallery-year__header {
     margin-bottom: 18px;
 
-    h2 { font-size: 24px; }
+    h2 {
+      font-size: 24px;
+    }
   }
 
   .gallery-wall {

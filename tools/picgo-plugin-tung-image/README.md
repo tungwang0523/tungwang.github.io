@@ -23,8 +23,8 @@ the incorrect `Content-Encoding: base64` metadata produced by PicGo's Base64 pat
 Install the plugin dependency once:
 
 ```bash
-cd "/Users/tungwang/Websites/Tung Wang/tools/picgo-plugin-tung-image"
-npm install
+cd tools/picgo-plugin-tung-image
+npm ci
 ```
 
 In PicGo, open `Plugins Settings`, choose the local-plugin installation option, and select this folder:
@@ -33,4 +33,14 @@ In PicGo, open `Plugins Settings`, choose the local-plugin installation option, 
 tools/picgo-plugin-tung-image
 ```
 
-Then open the plugin settings, confirm the watermark path, and keep this plugin enabled. Do not also enable `picgo-plugin-compress` or `picgo-plugin-watermark`; this plugin replaces both.
+Run these commands from the website repository root. The plugin uses
+`public/pictures/watermark.png` from the repository by default on both Windows
+and macOS. A bundled `watermark.png` is used when PicGo copies the plugin outside
+the repository. When updating the site mark, also update this bundled copy and
+reinstall copied plugins. If restoring old PicGo settings that specify an
+absolute watermark path, clear that field to use the portable default, or select
+the watermark at its new location.
+
+Then keep this plugin enabled. Do not also enable `picgo-plugin-compress` or
+`picgo-plugin-watermark`; this plugin replaces both. The Gallery manager uses
+its own image processing pipeline and does not require PicGo.

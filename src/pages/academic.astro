@@ -78,7 +78,9 @@ const education = [
     institutions: [
       { label: 'Jilin University, Changchun, China', href: 'https://www.jlu.edu.cn/' },
     ],
-    details: ['Selected coursework: Computational Physics A 96/100; Mechanics 93/100; C Programming 92/100.'],
+    details: [
+      'Selected coursework: Computational Physics A 96/100; Mechanics 93/100; C Programming 92/100.',
+    ],
   },
 ];
 
@@ -204,7 +206,10 @@ const leadership = [
 ];
 
 const skills = [
-  { label: 'Experimental Methods', value: 'Driving Simulation · Eye Tracking · EEG/fNIRS Analysis' },
+  {
+    label: 'Experimental Methods',
+    value: 'Driving Simulation · Eye Tracking · EEG/fNIRS Analysis',
+  },
   { label: 'Research · Analysis', value: 'SPSS · MATLAB · GraphPad Prism · NVivo · Tobii Pro Lab' },
   { label: 'Programming · XR', value: 'Unity · Python · C/C++' },
   {
@@ -381,8 +386,7 @@ const [primaryProject, ...otherProjects] = projects;
                   {publication.credit && <strong>{publication.credit}</strong>}
                   {(publication.status || publication.venue) && (
                     <span>
-                      {publication.status && <b>{publication.status}</b>}{' '}
-                      {publication.venue}
+                      {publication.status && <b>{publication.status}</b>} {publication.venue}
                     </span>
                   )}
                 </p>

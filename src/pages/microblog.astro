@@ -29,11 +29,19 @@ const entries = await Promise.all(
     {entries.map((entry) => <MicroblogEntry entry={entry} Content={entry.Content} />)}
   </div>
   <MicroblogAnchorKeeper />
-  <div slot="after-main" class="masonry-boundary-mask masonry-boundary-mask--top" aria-hidden="true">
+  <div
+    slot="after-main"
+    class="masonry-boundary-mask masonry-boundary-mask--top"
+    aria-hidden="true"
+  >
     <i class="masonry-boundary-mask__corner masonry-boundary-mask__corner--left-card"></i>
     <i class="masonry-boundary-mask__corner masonry-boundary-mask__corner--right-card"></i>
   </div>
-  <div slot="after-main" class="masonry-boundary-mask masonry-boundary-mask--bottom" aria-hidden="true">
+  <div
+    slot="after-main"
+    class="masonry-boundary-mask masonry-boundary-mask--bottom"
+    aria-hidden="true"
+  >
     <i class="masonry-boundary-mask__corner masonry-boundary-mask__corner--left-card"></i>
     <i class="masonry-boundary-mask__corner masonry-boundary-mask__corner--right-card"></i>
   </div>

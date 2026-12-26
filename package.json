@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "publish": "sh scripts/publish.sh",
+    "publish": "node scripts/publish.mjs",
+    "test": "node --test src/scripts/*.test.mjs src/utils/*.test.mjs scripts/*.test.mjs",
+    "check": "npm run format:check && npm test && npm run build",
     "new:blog": "node scripts/new-blog.mjs",
     "gallery": "node scripts/gallery-manager.mjs",
     "gallery:locations": "node scripts/backfill-gallery-locations.mjs",
@@ -28,6 +30,7 @@
     "@vercel/functions": "^3.9.5",
     "astro": "^7.2.4",
     "exifr": "^7.1.3",
+    "heic-decode": "^2.1.0",
     "katex": "^0.18.1",
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
@@ -36,7 +39,7 @@
     "sharp": "^0.35.3"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "24.x"
   },
   "devDependencies": {
     "@astrojs/sitemap": "^3.7.3",

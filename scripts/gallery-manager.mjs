@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { homedir, platform, tmpdir } from 'node:os';
+import { homedir, platform } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import exifr from 'exifr';
-import sharp from 'sharp';
 import { coordinatesFor, createLocationResolver } from './gallery-location-utils.mjs';
+import { makeDerivatives } from './gallery-images.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const cacheRoot = join(root, '.gallery-cache');
@@ -18,7 +18,6 @@ const sourceRoot = join(cacheRoot, 'source');
 const exportDatabase = join(cacheRoot, 'osxphotos.db');
 const manifestPath = join(root, 'src/data/gallery.json');
 const adminPath = join(root, 'tools/gallery-admin/index.html');
-const watermarkPath = join(root, 'public/pictures/watermark.png');
 const locationCachePath = join(cacheRoot, 'geocoding.json');
 const osxphotosCrashLogPath = join(root, 'osxphotos_crash.log');
 const hostPlatform = platform();
@@ -307,93 +306,6 @@ const technicalMetadata = async (path) => {
 
 const removeEmpty = (value) =>
   Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined && item !== ''));
-
-const watermarkBuffer = async (width, scale, opacity) => {
-  const resized = await sharp(watermarkPath)
-    .resize({ width: Math.max(24, Math.round(width * scale)), withoutEnlargement: true })
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  if (opacity >= 0.999) return sharp(resized.data, { raw: resized.info }).png().toBuffer();
-  for (let index = 3; index < resized.data.length; index += 4) {
-    resized.data[index] = Math.round(resized.data[index] * opacity);
-  }
-  return sharp(resized.data, { raw: resized.info }).png().toBuffer();
-};
-
-// macOS-only: sharp's bundled libheif cannot decode every HEIC variant
-// (e.g. IMG_1899.HEIC). Convert HEIC/HEIF to a temporary JPEG with sips
-// first, then feed that to sharp.
-const convertHeicForSharp = async (path) => {
-  const extension = extname(path).toLowerCase();
-  if (process.platform !== 'darwin' || (extension !== '.heic' && extension !== '.heif')) {
-    return { path, cleanup: async () => {} };
-  }
-  const output = join(tmpdir(), `gallery-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`);
-  await new Promise((resolve, reject) => {
-    const child = spawn('sips', ['-s', 'format', 'jpeg', path, '--out', output], {
-      stdio: 'ignore',
-    });
-    child.on('error', reject);
-    child.on('close', (code) =>
-      code === 0 ? resolve() : reject(new Error(`sips HEIC conversion failed (${code})`)),
-    );
-  });
-  return {
-    path: output,
-    cleanup: async () => {
-      await unlink(output).catch(() => {});
-    },
-  };
-};
-
-const makeDerivatives = async (path, options) => {
-  const source = await convertHeicForSharp(path);
-  try {
-    const displayBase = await sharp(source.path, { failOn: 'none' })
-      .rotate()
-      .resize({ width: 2560, height: 2560, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 88, effort: 5 })
-      .toBuffer();
-    const displayInfo = await sharp(displayBase).metadata();
-    let display = displayBase;
-
-    if (options.watermark && displayInfo.width && displayInfo.height) {
-      const mark = await watermarkBuffer(
-        displayInfo.width,
-        options.watermarkScale,
-        options.watermarkOpacity,
-      );
-      const markInfo = await sharp(mark).metadata();
-      const margin = Math.max(18, Math.round(displayInfo.width * 0.018));
-      display = await sharp(displayBase)
-        .composite([
-          {
-            input: mark,
-            left: Math.max(0, displayInfo.width - (markInfo.width || 0) - margin),
-            top: Math.max(0, displayInfo.height - (markInfo.height || 0) - margin),
-          },
-        ])
-        .webp({ quality: 88, effort: 5 })
-        .toBuffer();
-    }
-
-    const thumb = await sharp(source.path, { failOn: 'none' })
-      .rotate()
-      .resize({ width: 720, height: 720, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 82, effort: 5 })
-      .toBuffer();
-    const finalInfo = await sharp(display).metadata();
-    return {
-      display,
-      thumb,
-      width: finalInfo.width,
-      height: finalInfo.height,
-    };
-  } finally {
-    await source.cleanup();
-  }
-};
 
 const putIfMissing = async (client, bucket, key, body) => {
   try {

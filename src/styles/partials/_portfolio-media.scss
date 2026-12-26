@@ -979,26 +979,18 @@
     }
 
     > .page-nav .page-nav__inner {
-      padding: calc(
-          var(--desktop-page-nav-padding) + var(--desktop-page-nav-gap) - 7px
-        )
+      padding: calc(var(--desktop-page-nav-padding) + var(--desktop-page-nav-gap) - 7px)
         calc(var(--desktop-page-nav-padding) + var(--desktop-page-nav-gap))
         calc(var(--desktop-page-nav-padding) + var(--desktop-page-nav-gap)) !important;
     }
 
     > .portfolio-main {
-      width: min(
-        calc(100% - var(--portfolio-desktop-rail-space)),
-        var(--page-content-width)
-      );
+      width: min(calc(100% - var(--portfolio-desktop-rail-space)), var(--page-content-width));
       max-width: var(--page-content-width);
       margin-right: 0;
       margin-left: calc(
         var(--portfolio-desktop-rail-space) +
-          max(
-            0px,
-            (100% - var(--portfolio-desktop-rail-space) - var(--page-content-width)) / 2
-          )
+          max(0px, (100% - var(--portfolio-desktop-rail-space) - var(--page-content-width)) / 2)
       );
     }
 

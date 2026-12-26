@@ -48,8 +48,9 @@ The manager can also import an ordinary folder on macOS by selecting **Folder**.
 
 1. Pull the latest website repository and run `npm ci` if dependencies are not
    present on that computer.
-2. Make sure the local `gallery-r2-config.json` created on the Mac has finished
-   syncing through OneDrive. PicGo is not required on Windows.
+2. Restore the private `gallery-r2-config.json` backup to the project root,
+   or copy `gallery-r2-config.example.json` to that name and fill in the R2 values.
+   PicGo and OneDrive are not required on Windows.
 3. Run `npm run gallery`.
 4. Select **Folder**, click **Choose…**, and select the folder containing the
    original photographs.
@@ -59,6 +60,14 @@ The folder is scanned recursively. Successfully processed files, duplicates,
 and failed files all remain untouched in their original locations. Quoted paths
 copied from Windows Explorer are accepted in the path field as well.
 
+HEIC and HEIF files are decoded locally using
+[`heic-decode`](https://github.com/catdad-experiments/heic-decode) in a worker thread
+on Windows and macOS. RGBA pixels feed directly into the WebP pipeline,
+without an intermediate JPEG or a platform-specific conversion command.
+The manager remains responsive while decoding. If a file cannot be decoded,
+the job reports that file and suggests exporting it as JPEG; other photographs
+continue importing, and the original remains unchanged.
+
 ## R2 configuration
 
 The manager automatically reads the existing PicGo S3/R2 configuration from:
@@ -67,10 +76,11 @@ The manager automatically reads the existing PicGo S3/R2 configuration from:
 - Windows: `%APPDATA%\picgo\data.json`
 - PicGo CLI fallback: `~/.picgo/config.json`
 
-It can also read `gallery-r2-config.json`. This ignored local file is useful
-when the project itself is synchronized privately between the Mac and Windows
-through OneDrive. It contains credentials in plain text: keep the project
-private, never commit the file, and remove it before sharing the project folder.
+It can also read `gallery-r2-config.json` in the project root, accepting either
+the minimal fields in `gallery-r2-config.example.json` or a copied PicGo
+configuration. The real configuration is ignored by Git and must be backed up
+and transferred separately. It contains credentials in plain text; never commit
+or share the real file. Code is synchronized through GitHub.
 
 Alternatively, the following local environment variables can be supplied:
 
@@ -94,7 +104,7 @@ The import creates editable metadata fields in `src/data/gallery.json`:
 {
   "title": { "zh": "", "en": "Optional English title" },
   "caption": { "zh": "", "en": "Longer lightbox description" },
-  "location": { "zh": "", "en": "Yangpu District, Shanghai" }
+  "location": { "zh": "", "en": "Yangpu, Shanghai, China" }
 }
 ```
 
@@ -103,12 +113,27 @@ municipality-level place, exact date, and camera model. The longer caption and
 complete technical EXIF remain available in the lightbox. If `title` is absent,
 older entries may use `caption` as the title for compatibility.
 
-## Publishing safely from two computers
+Match place names to existing Gallery entries before publishing. Use English
+names from the district/county outward: `Xihu, Hangzhou, Zhejiang, China` or
+`Jiading, Shanghai, China`. Omit generic administrative suffixes such as
+`District`, `County`, and `Province`, and do not repeat a municipality as both
+city and province. Preserve meaningful names such as `Inner Mongolia` and
+`Urad Rear Banner`.
 
-Before importing, pull the latest `main` branch so the manager sees every photo
-already present in `src/data/gallery.json`. After checking `/gallery` locally,
-commit and push that manifest. If both computers import at once, reconcile the
-manifest before either side pushes.
+Reverse-geocoding results are provisional: the service can omit a district or
+return a district in the city field. Check the full hierarchy against existing
+names and the photographed location; do not publish a shortened name merely
+because the lookup succeeded. Keep the Chinese field empty when following the
+existing English-only Gallery convention.
+
+## Publishing and device migration
+
+Before importing on a new computer, pull the latest `main` branch so the manager
+sees every photo already present in `src/data/gallery.json`. After checking
+`/gallery` locally, run `npm run publish -- "Update gallery"` to validate, commit
+and push the manifest. Original photo folders and R2 configuration need their
+own private backups. If two computers import at once, reconcile the manifest
+before publishing.
 
 `.gallery-cache/` is local and ignored by Git. On macOS it includes the
 `osxphotos` incremental-export database; do not delete that database unless the

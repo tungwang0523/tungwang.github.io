@@ -16,12 +16,13 @@ export default defineConfig({
   site: 'https://tung.mockingbird.team',
   trailingSlash: 'ignore',
   vite: {
-    // OneDrive occasionally drops macOS file-system events. Polling keeps
-    // Markdown content updates reliable during local authoring.
+    // Use native watching on local disks. Opt in to polling for synced/network folders.
     server: {
       watch: {
-        usePolling: true,
+        usePolling: process.env.ASTRO_USE_POLLING === '1',
         interval: 300,
+        // Local image processing and caches can hold files open on Windows.
+        ignored: [/[\\/](?:\.tmp|\.gallery-cache)(?:[\\/]|$)/],
       },
     },
   },

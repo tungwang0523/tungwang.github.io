@@ -1,24 +1,28 @@
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { PicGo } = require('/Users/tungwang/Library/Application Support/picgo/node_modules/picgo');
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const postsDir = join(root, 'src/content/posts');
 const configPath =
-  process.env.PICGO_CONFIG || join(homedir(), 'Library/Application Support/picgo/data.json');
-const mapPath = join('/tmp', 'tung-ax1x-migration-map.json');
+  process.env.PICGO_CONFIG ||
+  (process.platform === 'darwin'
+    ? join(homedir(), 'Library/Application Support/picgo/data.json')
+    : process.platform === 'win32'
+      ? join(process.env.APPDATA || join(homedir(), 'AppData/Roaming'), 'picgo/data.json')
+      : join(homedir(), '.picgo/config.json'));
+const mapPath = join(root, '.gallery-cache', 'ax1x-migration-map.json');
 const urlPattern = /https?:\/\/(?:[a-z0-9-]+\.)*ax1x\.com\/[^\s)\]>'"]+/gi;
 const retryCount = 3;
 
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
 
 async function postFiles() {
-  const names = (await readdir(postsDir)).filter((name) => name.endsWith('.md')).sort();
+  const names = (await readdir(postsDir)).filter((name) => /\.mdx?$/.test(name)).sort();
   return Promise.all(
     names.map(async (name) => ({
       name,
@@ -68,6 +72,16 @@ if (oldUrls.length === 0) {
 }
 
 console.log(`Found ${oldUrls.length} unique old image URLs in ${files.length} blog posts.`);
+let PicGo;
+try {
+  // Optional legacy tool: resolve an installed package or an explicitly supplied module path.
+  ({ PicGo } = require(process.env.PICGO_MODULE || 'picgo'));
+} catch {
+  throw new Error(
+    'PicGo module not found. Set PICGO_MODULE to its installed package path, or use npm run images:migrate-external.',
+  );
+}
+await mkdir(join(root, '.gallery-cache'), { recursive: true });
 const picgo = new PicGo(configPath);
 const mapping = await existingMapping();
 const failedUrls = [];
