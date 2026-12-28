@@ -7,7 +7,7 @@ interface Heading {
 
 interface Props {
   headings: Heading[];
-  lang?: 'zh' | 'en';
+  lang?: 'zh' | 'en' | 'ja';
   variant?: 'both' | 'desktop' | 'mobile';
 }
 
@@ -16,7 +16,7 @@ const items = headings.filter(
   (heading) => heading.depth >= 1 && heading.depth <= 3 && heading.text.trim().length > 0,
 );
 const visible = items.length >= 3;
-const label = lang === 'en' ? 'Contents' : '目录';
+const label = { zh: '目录', en: 'Contents', ja: '目次' }[lang];
 ---
 
 {

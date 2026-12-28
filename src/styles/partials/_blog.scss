@@ -131,8 +131,9 @@
   }
 }
 
-[data-blog-language='zh'] [data-blog-language-panel='en'],
-[data-blog-language='en'] [data-blog-language-panel='zh'] {
+[data-blog-language='zh'] [data-blog-language-panel]:not([data-blog-language-panel='zh']),
+[data-blog-language='en'] [data-blog-language-panel]:not([data-blog-language-panel='en']),
+[data-blog-language='ja'] [data-blog-language-panel]:not([data-blog-language-panel='ja']) {
   display: none;
 }
 
@@ -148,6 +149,13 @@
 /* Keep the article identity legible while removing report-like dead space
    between title, language, metadata, tags, and the start of the essay. */
 .blog-post-page {
+  // A shared measure keeps translated articles equally wide when their fonts differ.
+  --blog-prose-width: 46rem;
+
+  .prose {
+    max-width: var(--blog-prose-width);
+  }
+
   .page-head {
     margin-bottom: 24px;
     padding-bottom: 0;
@@ -168,7 +176,7 @@
 }
 .blog-post-page.has-blog-toc .blog-post-layout {
   display: grid;
-  grid-template-columns: minmax(0, 65ch) 220px;
+  grid-template-columns: minmax(0, var(--blog-prose-width)) 220px;
   gap: clamp(44px, 6vw, 72px);
   align-items: start;
   justify-content: space-between;
@@ -580,6 +588,42 @@
 
 [data-blog-language-panel='en'] .post-card__title {
   letter-spacing: -0.025em;
+}
+
+/* Let Japanese glyphs come from Japanese typefaces on each platform. */
+.blog-post-page:lang(ja) {
+  .prose,
+  .prose
+    :is(
+      blockquote,
+      details,
+      [data-footnotes],
+      .blog-image-caption,
+      .blog-figure__caption,
+      .sidenote
+    ) {
+    font-family:
+      'STIX Two Text', 'Noto Serif JP', 'Noto Serif CJK JP', 'Yu Mincho', 'Hiragino Mincho ProN',
+      serif;
+    line-break: strict;
+  }
+
+  .page-title,
+  .blog-toc,
+  .blog-toc-mobile,
+  .prose :is(h1, h2, h3, h4, h5, h6, summary),
+  .prose [data-footnotes]::before {
+    font-family:
+      'Space Grotesk', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN',
+      Meiryo, sans-serif;
+  }
+}
+
+[data-blog-language-panel='ja'] :is(.post-card__title, .post-card__excerpt) {
+  font-family:
+    'Space Grotesk', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN',
+    Meiryo, sans-serif;
+  line-break: strict;
 }
 
 .blog-post-page .prose img[data-blog-image] {

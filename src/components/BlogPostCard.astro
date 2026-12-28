@@ -11,7 +11,7 @@ interface Props {
 
 const { post } = Astro.props;
 const cardTitle = post.data.listTitle ?? post.data.title;
-const readTime = calculateReadingTime(post.body);
+const readTime = calculateReadingTime(post.body, post.data.lang);
 const cover = cloudflareImage(post.data.cover, {
   width: 640,
   fit: 'scale-down',

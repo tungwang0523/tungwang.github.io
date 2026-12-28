@@ -15,7 +15,7 @@ const posts = defineCollection({
     ]),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
-    lang: z.enum(['zh', 'en']).default('zh'),
+    lang: z.enum(['zh', 'en', 'ja']).default('zh'),
     translationKey: z.string().optional(),
   }),
 });

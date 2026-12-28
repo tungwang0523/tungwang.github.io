@@ -1,56 +1,55 @@
 ---
 interface Props {
-  current?: 'zh' | 'en';
+  current?: 'zh' | 'en' | 'ja';
   zhHref?: string;
   enHref?: string;
+  jaHref?: string;
+  showJapanese?: boolean;
 }
 
-const { current = 'zh', zhHref, enHref } = Astro.props;
-const linked = Boolean(zhHref || enHref);
+const { current = 'zh', zhHref, enHref, jaHref, showJapanese = false } = Astro.props;
+const linked = Boolean(zhHref || enHref || jaHref);
+const options = [
+  { lang: 'zh', label: '中文', href: zhHref },
+  { lang: 'en', label: 'EN', href: enHref },
+  ...(jaHref || showJapanese ? [{ lang: 'ja', label: '日本語', href: jaHref }] : []),
+];
 ---
 
 <div class="blog-language" role="group" aria-label="Blog language">
   {
-    linked ? (
+    options.map((option, index) => (
       <>
-        {zhHref ? (
-          <a
-            class="blog-language__zh"
-            href={zhHref}
-            aria-current={current === 'zh' ? 'page' : undefined}
+        {index > 0 && <i aria-hidden="true">/</i>}
+        {linked ? (
+          option.href ? (
+            <a
+              class:list={[option.lang === 'zh' && 'blog-language__zh']}
+              href={option.href}
+              hreflang={option.lang === 'zh' ? 'zh-CN' : option.lang}
+              lang={option.lang === 'zh' ? 'zh-CN' : option.lang}
+              aria-current={current === option.lang ? 'page' : undefined}
+            >
+              {option.label}
+            </a>
+          ) : (
+            <span class:list={[option.lang === 'zh' && 'blog-language__zh']} aria-disabled="true">
+              {option.label}
+            </span>
+          )
+        ) : (
+          <button
+            class:list={[option.lang === 'zh' && 'blog-language__zh']}
+            type="button"
+            lang={option.lang === 'zh' ? 'zh-CN' : option.lang}
+            data-blog-language-option={option.lang}
+            aria-pressed={current === option.lang}
           >
-            中文
-          </a>
-        ) : (
-          <span class="blog-language__zh" aria-disabled="true">
-            中文
-          </span>
-        )}
-        <i aria-hidden="true">/</i>
-        {enHref ? (
-          <a href={enHref} aria-current={current === 'en' ? 'page' : undefined}>
-            EN
-          </a>
-        ) : (
-          <span aria-disabled="true">EN</span>
+            {option.label}
+          </button>
         )}
       </>
-    ) : (
-      <>
-        <button
-          class="blog-language__zh"
-          type="button"
-          data-blog-language-option="zh"
-          aria-pressed="true"
-        >
-          中文
-        </button>
-        <i aria-hidden="true">/</i>
-        <button type="button" data-blog-language-option="en" aria-pressed="false">
-          EN
-        </button>
-      </>
-    )
+    ))
   }
 </div>
 

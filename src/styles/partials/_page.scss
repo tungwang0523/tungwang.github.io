@@ -1221,6 +1221,10 @@ html.content-card-page body.menu-open .page--content-card {
     content: 'Notes';
   }
 
+  &:lang(ja) [data-footnotes]::before {
+    content: '注釈';
+  }
+
   [data-footnote-ref],
   [data-footnote-backref] {
     font-family: $title-font;

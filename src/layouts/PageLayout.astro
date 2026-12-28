@@ -21,9 +21,11 @@ interface Props {
   activeSection?: 'research' | 'work' | 'gallery' | 'blog' | 'microblog';
   contentCard?: boolean;
   headerLanguage?: 'blog' | 'microblog';
-  languageCurrent?: 'zh' | 'en';
+  languageCurrent?: 'zh' | 'en' | 'ja';
   languageZhHref?: string;
   languageEnHref?: string;
+  languageJaHref?: string;
+  languageShowJapanese?: boolean;
   titleInBrand?: boolean;
 }
 
@@ -45,6 +47,8 @@ const {
   languageCurrent = 'zh',
   languageZhHref,
   languageEnHref,
+  languageJaHref,
+  languageShowJapanese = false,
   titleInBrand = false,
 } = Astro.props;
 const headTitle = pageTitle ?? `${title} - Tung’s`;
@@ -146,6 +150,8 @@ const heroDimensions = heroImage ? imageDimensionsFor(heroImage) : undefined;
                 current={languageCurrent}
                 zhHref={languageZhHref}
                 enHref={languageEnHref}
+                jaHref={languageJaHref}
+                showJapanese={languageShowJapanese}
               />
             ) : (
               <MicroblogLanguageToggle />
@@ -230,6 +236,8 @@ const heroDimensions = heroImage ? imageDimensionsFor(heroImage) : undefined;
                     current={languageCurrent}
                     zhHref={languageZhHref}
                     enHref={languageEnHref}
+                    jaHref={languageJaHref}
+                    showJapanese={languageShowJapanese}
                   />
                 ) : (
                   <MicroblogLanguageToggle />

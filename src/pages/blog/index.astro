@@ -8,6 +8,7 @@ const posts = (await getCollection('posts', ({ data }) => import.meta.env.DEV ||
 );
 const postsZh = posts.filter((post) => post.data.lang === 'zh');
 const postsEn = posts.filter((post) => post.data.lang === 'en');
+const postsJa = posts.filter((post) => post.data.lang === 'ja');
 ---
 
 <PageLayout
@@ -19,6 +20,7 @@ const postsEn = posts.filter((post) => post.data.lang === 'en');
   activeSection="blog"
   contentCard
   headerLanguage="blog"
+  languageShowJapanese={postsJa.length > 0}
 >
   <div class="blog-index" data-blog-language-scope data-blog-language="zh">
     <section data-blog-language-panel="zh" aria-label="中文文章">
@@ -29,6 +31,11 @@ const postsEn = posts.filter((post) => post.data.lang === 'en');
     <section data-blog-language-panel="en" aria-label="English posts">
       <div class="post-list" data-masonry-grid>
         {postsEn.map((post) => <BlogPostCard post={post} />)}
+      </div>
+    </section>
+    <section data-blog-language-panel="ja" lang="ja" aria-label="日本語の記事">
+      <div class="post-list" data-masonry-grid>
+        {postsJa.map((post) => <BlogPostCard post={post} />)}
       </div>
     </section>
   </div>

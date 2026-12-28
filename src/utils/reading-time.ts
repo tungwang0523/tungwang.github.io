@@ -9,7 +9,7 @@ function imageViewingSeconds(imageCount: number) {
   return seconds;
 }
 
-export function calculateReadingTime(body = '') {
+export function calculateReadingTime(body = '', language: 'zh' | 'en' | 'ja' = 'en') {
   const markdownImages = body.match(/!\[[^\]]*\]\([^\n)]+(?:\([^\n)]*\)[^\n)]*)?\)/g) ?? [];
   const htmlImages = body.match(/<img\b[^>]*>/gi) ?? [];
   const imageCount = markdownImages.length + htmlImages.length;
@@ -34,5 +34,5 @@ export function calculateReadingTime(body = '') {
   const textSeconds = (cjkCharacters / CJK_CHARACTERS_PER_MINUTE + words / WORDS_PER_MINUTE) * 60;
   const minutes = Math.max(1, Math.ceil((textSeconds + imageViewingSeconds(imageCount)) / 60));
 
-  return `${minutes} Min Read`;
+  return language === 'ja' ? `読了まで約${minutes}分` : `${minutes} Min Read`;
 }

@@ -1,8 +1,11 @@
-type BlogLanguage = 'zh' | 'en';
+type BlogLanguage = 'zh' | 'en' | 'ja';
+
+const blogLanguage = (value: string | null | undefined): BlogLanguage =>
+  value === 'en' || value === 'ja' ? value : 'zh';
 
 const setBlogLanguage = (scope: HTMLElement, language: BlogLanguage) => {
   scope.dataset.blogLanguage = language;
-  document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
   document.querySelectorAll<HTMLButtonElement>('[data-blog-language-option]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.blogLanguageOption === language));
   });
@@ -11,11 +14,11 @@ const setBlogLanguage = (scope: HTMLElement, language: BlogLanguage) => {
       '.page-nav a[href^="/blog"], .site-footer__nav a[href^="/blog"]',
     )
     .forEach((anchor) => {
-      anchor.href = language === 'en' ? '/blog?lang=en' : '/blog';
+      anchor.href = language === 'zh' ? '/blog' : `/blog?lang=${language}`;
     });
 
   const url = new URL(window.location.href);
-  if (language === 'en') url.searchParams.set('lang', 'en');
+  if (language !== 'zh') url.searchParams.set('lang', language);
   else url.searchParams.delete('lang');
   window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
 
@@ -32,15 +35,14 @@ const initialiseBlogLanguage = () => {
   document.querySelectorAll<HTMLElement>('[data-blog-language-scope]').forEach((scope) => {
     if (scope.dataset.blogLanguageReady === 'true') return;
     scope.dataset.blogLanguageReady = 'true';
-    const language: BlogLanguage =
-      new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'zh';
+    const language = blogLanguage(new URLSearchParams(window.location.search).get('lang'));
     setBlogLanguage(scope, language);
 
     document
       .querySelectorAll<HTMLButtonElement>('[data-blog-language-option]')
       .forEach((button) => {
         button.addEventListener('click', () => {
-          setBlogLanguage(scope, button.dataset.blogLanguageOption === 'en' ? 'en' : 'zh');
+          setBlogLanguage(scope, blogLanguage(button.dataset.blogLanguageOption));
         });
       });
   });

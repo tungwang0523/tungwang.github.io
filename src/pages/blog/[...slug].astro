@@ -23,13 +23,9 @@ export async function getStaticPaths() {
   return posts.map((post) => {
     const languagePosts = posts.filter((candidate) => candidate.data.lang === post.data.lang);
     const index = languagePosts.findIndex((candidate) => candidate.id === post.id);
-    const translation = post.data.translationKey
-      ? posts.find(
-          (candidate) =>
-            candidate.data.translationKey === post.data.translationKey &&
-            candidate.data.lang !== post.data.lang,
-        )
-      : undefined;
+    const translations = post.data.translationKey
+      ? posts.filter((candidate) => candidate.data.translationKey === post.data.translationKey)
+      : [];
 
     return {
       params: { slug: post.id },
@@ -37,13 +33,13 @@ export async function getStaticPaths() {
         post,
         prev: languagePosts[index + 1],
         next: languagePosts[index - 1],
-        translation,
+        translations,
       },
     };
   });
 }
 
-const { post, prev, next, translation } = Astro.props;
+const { post, prev, next, translations } = Astro.props;
 const { Content, headings } = await render(post);
 const mdxComponents = {
   Annotation,
@@ -62,35 +58,28 @@ const hasTableOfContents =
     (heading) => heading.depth >= 1 && heading.depth <= 3 && heading.text.trim().length > 0,
   ).length >= 3;
 const isEnglish = post.data.lang === 'en';
-const readTime = calculateReadingTime(post.body);
-const zhHref =
-  isEnglish && translation
-    ? `/blog/${translation.id}`
-    : !isEnglish
-      ? `/blog/${post.id}`
-      : undefined;
-const enHref =
-  !isEnglish && translation
-    ? `/blog/${translation.id}`
-    : isEnglish
-      ? `/blog/${post.id}`
-      : undefined;
-const alternateLanguages = translation
-  ? [
-      {
-        lang: 'zh-CN',
-        href: `/blog/${isEnglish ? translation.id : post.id}`,
-      },
-      {
-        lang: 'en',
-        href: `/blog/${isEnglish ? post.id : translation.id}`,
-      },
-      {
-        lang: 'x-default',
-        href: `/blog/${isEnglish ? translation.id : post.id}`,
-      },
-    ]
-  : undefined;
+const isJapanese = post.data.lang === 'ja';
+const readTime = calculateReadingTime(post.body, post.data.lang);
+const languageHref = (language: 'zh' | 'en' | 'ja') => {
+  const variant = translations.find((candidate) => candidate.data.lang === language);
+  return variant ? `/blog/${variant.id}` : undefined;
+};
+const zhHref = languageHref('zh');
+const enHref = languageHref('en');
+const jaHref = languageHref('ja');
+const alternateLanguages =
+  translations.length > 1
+    ? [
+        ...translations.map((variant) => ({
+          lang: variant.data.lang === 'zh' ? 'zh-CN' : variant.data.lang,
+          href: `/blog/${variant.id}`,
+        })),
+        {
+          lang: 'x-default',
+          href: zhHref ?? `/blog/${post.id}`,
+        },
+      ]
+    : undefined;
 ---
 
 <PageLayout
@@ -99,12 +88,13 @@ const alternateLanguages = translation
   heroImage={post.data.cover}
   pageTitle={`${post.data.title} - Tung’s Blog`}
   pageClass={`blog-page blog-post-page${hasTableOfContents ? ' has-blog-toc' : ''}`}
-  lang={isEnglish ? 'en' : 'zh-CN'}
-  blogHref={isEnglish ? '/blog?lang=en' : '/blog'}
+  lang={post.data.lang === 'zh' ? 'zh-CN' : post.data.lang}
+  blogHref={post.data.lang === 'zh' ? '/blog' : `/blog?lang=${post.data.lang}`}
   headerLanguage={post.data.translationKey ? 'blog' : undefined}
   languageCurrent={post.data.lang}
   languageZhHref={zhHref}
   languageEnHref={enHref}
+  languageJaHref={jaHref}
   alternateLanguages={alternateLanguages}
 >
   <BlogTableOfContents
@@ -129,12 +119,12 @@ const alternateLanguages = translation
   <nav
     slot="after-main"
     class="post-nav post-nav--paper-external"
-    aria-label={isEnglish ? 'Adjacent essays' : '相邻文章'}
+    aria-label={isJapanese ? '前後の記事' : isEnglish ? 'Adjacent essays' : '相邻文章'}
   >
     {
       prev ? (
         <a class="post-nav__prev" href={`/blog/${prev.id}`}>
-          <span>{isEnglish ? '← Previous' : '← 上一篇'}</span>
+          <span>{isJapanese ? '← 前の記事' : isEnglish ? '← Previous' : '← 上一篇'}</span>
           <strong>{prev.data.title}</strong>
         </a>
       ) : (
@@ -144,7 +134,7 @@ const alternateLanguages = translation
     {
       next ? (
         <a class="post-nav__next" href={`/blog/${next.id}`}>
-          <span>{isEnglish ? 'Next →' : '下一篇 →'}</span>
+          <span>{isJapanese ? '次の記事 →' : isEnglish ? 'Next →' : '下一篇 →'}</span>
           <strong>{next.data.title}</strong>
         </a>
       ) : (
