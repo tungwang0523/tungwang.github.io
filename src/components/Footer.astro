@@ -5,7 +5,10 @@ interface Props {
   activeSection?: 'research' | 'work' | 'gallery' | 'blog' | 'microblog';
 }
 
-const year = new Date().getFullYear();
+const year = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+}).format(new Date());
 const { blogHref = '/blog', mainSiteNavigation = false, activeSection } = Astro.props;
 const feedHref = new URL('/rss.xml', Astro.site ?? Astro.url).href.replace(/^https?:/, 'feed:');
 ---
